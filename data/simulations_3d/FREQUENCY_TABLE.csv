@@ -1,0 +1,7 @@
+row,grid_spacing_Msun,grid_spacing_km,f_rho22_r4_Hz,f_rho22_r7_Hz,f_psi4_22_r60_Hz,f_psi4_22_r90_Hz,f_simulation_Hz,spread_four_signals_Hz,f_linear_Hz,uncertainty_linear_Hz,difference_percent,note
+grid spacing 0.16 Msun,0.16,0.236260,2980.088101,2999.730636,2986.905779,2986.776675,2988.375298,19.642534,2993.320574,0.019250,-0.1652,mean of the four signals; spread = largest minus smallest of the four
+grid spacing 0.125 Msun,0.125,0.184578,2983.383363,3001.266108,2989.963503,2989.682873,2991.073962,17.882744,2993.320574,0.019250,-0.0751,mean of the four signals; spread = largest minus smallest of the four
+grid spacing 0.1 Msun,0.1,0.147663,2985.018781,3002.528547,2991.985500,2991.944675,2992.869376,17.509766,2993.320574,0.019250,-0.0151,mean of the four signals; spread = largest minus smallest of the four
+"zero spacing, order 1.301",0,0,,,,,2998.199667,,2993.320574,0.019250,0.1630,Richardson extrapolation; order fitted from the three spacings
+"zero spacing, order 1",0,0,,,,,3000.051031,,2993.320574,0.019250,0.2248,Richardson extrapolation with order 1 (for comparison)
+"zero spacing, order 2",0,0,,,,,2996.061223,,2993.320574,0.019250,0.0916,Richardson extrapolation with order 2 (for comparison)

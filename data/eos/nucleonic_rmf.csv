@@ -1,0 +1,46 @@
+# Nucleonic relativistic mean-field (RMF) equation of state as a generalized piecewise polytrope (10 segments).
+# Formulation: continuous-sound-speed generalized piecewise polytrope
+#   (O'Boyle, Markakis, Stergioulas, and Read, Phys. Rev. D 102, 083027, 2020).
+# Segment i applies for rest-mass density rho in [rho_min_g_cm3, rho_max_g_cm3), with rho in g cm^-3.
+# The entry inf in rho_max_g_cm3 denotes no upper density bound on the final segment.
+#
+# Formulas in segment i (mass-density units, P = p/c^2 and E = epsilon/c^2 in g cm^-3):
+#   P(rho) = p(rho) / c^2 = K * rho^Gamma + Lambda
+#   E(rho) = epsilon(rho) / c^2 = (1 + a) * rho + K * rho^Gamma / (Gamma - 1) - Lambda
+# Physical CGS pressure and total energy density:
+#   p(rho)       = c^2 * (K * rho^Gamma + Lambda)                                       [dyn cm^-2]
+#   epsilon(rho) = c^2 * ((1 + a) * rho + K * rho^Gamma / (Gamma - 1) - Lambda)         [erg cm^-3]
+# Relativistic specific enthalpy and squared sound speed:
+#   h(rho) = ln((epsilon + p) / (rho * c^2)) = ln(1 + a + (Gamma / (Gamma - 1)) * K * rho^(Gamma - 1))
+#   c_s^2 / c^2 = dp / depsilon = Gamma * K * rho^Gamma / (E(rho) + P(rho))
+#
+# Continuity relations at each dividing density rho_i = rho_max_g_cm3(i) = rho_min_g_cm3(i+1):
+#   K_{i+1}      = K_i * (Gamma_i / Gamma_{i+1}) * rho_i^(Gamma_i - Gamma_{i+1})
+#   Lambda_{i+1} = Lambda_i + (1 - Gamma_i / Gamma_{i+1}) * K_i * rho_i^Gamma_i
+#   a_{i+1}      = a_i + Gamma_i * (Gamma_{i+1} - Gamma_i) / ((Gamma_{i+1} - 1) * (Gamma_i - 1)) * K_i * rho_i^(Gamma_i - 1)
+# with a_1 = 0 and Lambda_1 = 0 in segment 1.
+#
+# Physical constants (CGS / IAU 2015):
+#   c       = 2.99792458e10 cm s^-1
+#   G       = 6.67430e-8 cm^3 g^-1 s^-2
+#   G*M_sun = 1.3271244e26 cm^3 s^-2  (M_sun = 1.98840987e33 g, G*M_sun/c^2 = 1.476625038e5 cm)
+#
+# Columns:
+#   segment       : segment index i (1 to N, dimensionless)
+#   rho_min_g_cm3 : lower rest-mass density bound of segment i [g cm^-3]
+#   rho_max_g_cm3 : upper rest-mass density bound of segment i [g cm^-3] (inf for last segment)
+#   K             : polytropic coefficient in mass-density units [(g cm^-3)^(1 - Gamma)]
+#   Gamma         : adiabatic index (dimensionless)
+#   a             : energy-density integration constant (dimensionless)
+#   Lambda_g_cm3  : pressure offset in mass-density units [g cm^-3] (c^2 * Lambda in dyn cm^-2)
+segment,rho_min_g_cm3,rho_max_g_cm3,K,Gamma,a,Lambda_g_cm3
+1,0.0,516135.4244225846,1.8050376278532978e-09,1.6963101345975662,0.0,0.0
+2,516135.4244225846,41162502.120717935,4.927773949204028e-08,1.4565014763369981,-2.195162682726406e-05,-1.457669595777107
+3,41162502.120717935,12149788521.535513,9.196202503306365e-07,1.2962373653945682,-0.0002764864809986442,-751.9315533985031
+4,12149788521.535513,235929906479.19342,2.818561581792292e-06,1.24958200115547,-0.0010072344479684458,-406017.9002297817
+5,235929906479.19342,621784260398.8774,15220559.899591018,0.20000000000000004,0.011755606374950267,-2406091466.130142
+6,621784260398.8774,42461316151364.734,7.677854953984136e-08,1.3421759179978887,0.007089631285451844,552480449.2195921
+7,42461316151364.734,126657542461572.84,0.0017969810079871212,1.0300000000000002,-0.13720468248198503,-44942836778.80776
+8,126657542461572.84,355082003538083.75,9.341661282153855e-47,4.057006149183835,0.024623955795118446,404900314890.52686
+9,355082003538083.75,668587923250324.8,9.78616604391575e-32,3.0333927457902576,0.00575741167759149,-2978896595611.6626
+10,668587923250324.8,inf,8.492718584413894e-19,2.170463824169155,-0.14466300556929515,-39333832756440.375

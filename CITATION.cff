@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use these data or reproduction scripts, please cite the accompanying paper and dataset."
+title: "Data for: Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity"
+type: dataset
+license:
+  - MIT
+  - CC-BY-4.0
+doi: "10.5281/zenodo.25646830"
+repository-code: "https://github.com/prashantstar123/fmode-growth-times-data"
+authors:
+  - family-names: Thakur
+    given-names: Prashant
+    affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
+  - family-names: Lim
+    given-names: Yeunhwan
+    affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
+preferred-citation:
+  type: article
+  title: "Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity"
+  year: 2026
+  authors:
+    - family-names: Thakur
+      given-names: Prashant
+      affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
+    - family-names: Lim
+      given-names: Yeunhwan
+      affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
