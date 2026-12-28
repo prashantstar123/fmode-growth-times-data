@@ -1,6 +1,6 @@
 # Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity
 
-Data and reproduction scripts for P. Thakur and Y. Lim, *Damping and growth times of the f-mode of
+Data and reproduction scripts for P. Thakur, *Damping and growth times of the f-mode of
 rapidly rotating neutron stars in full general relativity* (2026), archived on Zenodo
 ([10.5281/zenodo.25646830](https://doi.org/10.5281/zenodo.25646830)) and hosted at
 [https://github.com/prashantstar123/fmode-growth-times-data](https://github.com/prashantstar123/fmode-growth-times-data).
@@ -88,7 +88,7 @@ See [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) for every column and unit
 
 If you use these data or scripts, please cite the paper:
 
-> P. Thakur and Y. Lim, *Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity* (2026).
+> P. Thakur, *Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity* (2026).
 
 and this dataset: [10.5281/zenodo.25646830](https://doi.org/10.5281/zenodo.25646830) (repository: [https://github.com/prashantstar123/fmode-growth-times-data](https://github.com/prashantstar123/fmode-growth-times-data)).
 Machine-readable entries are in [CITATION.cff](CITATION.cff) and [CITATION.bib](CITATION.bib).

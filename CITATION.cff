@@ -11,9 +11,6 @@ authors:
   - family-names: Thakur
     given-names: Prashant
     affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
-  - family-names: Lim
-    given-names: Yeunhwan
-    affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
 preferred-citation:
   type: article
   title: "Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity"
@@ -21,7 +18,4 @@ preferred-citation:
   authors:
     - family-names: Thakur
       given-names: Prashant
-      affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
-    - family-names: Lim
-      given-names: Yeunhwan
       affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
