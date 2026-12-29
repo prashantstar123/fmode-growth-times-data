@@ -10,7 +10,7 @@
 # Physical CGS pressure and total energy density:
 #   p(rho)       = c^2 * (K * rho^Gamma + Lambda)                                       [dyn cm^-2]
 #   epsilon(rho) = c^2 * ((1 + a) * rho + K * rho^Gamma / (Gamma - 1) - Lambda)         [erg cm^-3]
-# Relativistic specific enthalpy and squared sound speed:
+# Logarithm of dimensionless specific enthalpy and squared sound speed:
 #   h(rho) = ln((epsilon + p) / (rho * c^2)) = ln(1 + a + (Gamma / (Gamma - 1)) * K * rho^(Gamma - 1))
 #   c_s^2 / c^2 = dp / depsilon = Gamma * K * rho^Gamma / (E(rho) + P(rho))
 #

@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import figures, tables, verify
+from . import __version__, figures, tables, verify
 from .data import ROOT
 
 
@@ -46,9 +46,10 @@ def main() -> int:
         print("Checking input and reference checksums...", flush=True)
         n_inputs = verify.verify_inputs()
         extra_checks = verify.verify_eos_and_l4()
+        supp_checks = verify.verify_supplementary_datasets()
 
         if not args.verify_only:
-            print("Generating LaTeX tables (Tables I, II, III, A1)...", flush=True)
+            print("Generating LaTeX tables (Tables I, II, III, IV, A1, A2)...", flush=True)
             tables.generate_all(tab_dir)
             print("Rendering figures (Figures 1-5, A1)...", flush=True)
             figures.render_all(fig_dir)
@@ -60,12 +61,14 @@ def main() -> int:
         total_cells = sum(table_cells.values())
         report = dict(
             status="PASS",
+            package_version=__version__,
             input_files_checked=n_inputs,
             table_cells_verified=table_cells,
             total_table_cells=total_cells,
             figure_data_rows_verified=fig_checks["plotted_data_rows"],
             figure_pdf_sha256=fig_checks["pdf_hashes"],
             eos_and_l4_checks=extra_checks,
+            supplementary_dataset_checks=supp_checks,
             python=platform.python_version(),
             platform=platform.system(),
             packages=_installed_packages(),
@@ -75,7 +78,7 @@ def main() -> int:
             json.dumps(report, indent=2) + "\n", encoding="utf-8"
         )
         print(
-            f"PASS: 6 figures, 4 tables ({total_cells} cells), {n_inputs} checksums verified in {report['elapsed_seconds']}s.",
+            f"PASS: 6 figures, 6 tables ({total_cells} cells), {n_inputs} checksums verified in {report['elapsed_seconds']}s.",
             flush=True,
         )
         return 0

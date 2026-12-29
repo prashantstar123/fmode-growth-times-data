@@ -1,0 +1,27 @@
+# Three adjusted parameters of the smoothed piecewise-polytropic APR4 equation of state
+# used for the comparison with Gao and Shibata (Sec. IV A and Table III), alongside the
+# published piecewise-polytropic APR4 values of Read et al. (Phys. Rev. D 79, 124032, 2009).
+#
+# Fixed APR4 parameters kept at their published values:
+#   Gamma_0 = 1.35692 (crust), Gamma_1 = 2.830 (core piece 1), Gamma_3 = 3.348 (core piece 3),
+#   rho_1 = 10^14.7 g cm^-3, rho_2 = 10^15.0 g cm^-3.
+# Equivalent CGS pressure quantities (c = 2.99792458e10 cm s^-1):
+#   c^2 * K_0 = 6.643250e13 (adjusted) vs 3.593888e13 (published) dyn cm^-2 (g cm^-3)^(-Gamma_0)
+#   p_1       = 1.628648e34 (adjusted, before smoothing) vs 1.857804e34 (published) dyn cm^-2
+#   (At rho_1 = 10^14.7 g cm^-3, extending segment 3 gives the unsmoothed parameter
+#    p_1 = 1.628648e34 dyn cm^-2; the smoothed EOS uses segment 4 there and gives
+#    1.725964e34 dyn cm^-2.)
+# The complete 7-segment continuous-sound-speed smoothed EOS (four polytropic pieces joined
+# by three smooth transitions) is given in data/eos/apr4_comparison.csv.
+#
+# Columns:
+#   parameter        : parameter symbol (K_0, log10_p_1, Gamma_2)
+#   description      : physical meaning and segment correspondence in apr4_comparison.csv
+#   unit             : physical unit of published_value and adjusted_value
+#   published_value  : published APR4 value from Read et al. (2009)
+#   adjusted_value   : adjusted value used in data/eos/apr4_comparison.csv
+#   published_source : bibliographic reference for published_value
+parameter,description,unit,published_value,adjusted_value,published_source
+K_0,Crust polytropic constant in p/c^2 = K_0 * rho^Gamma_0 with Gamma_0 = 1.35692 (segment 1),(g cm^-3)^(1 - Gamma_0),3.99874e-08,7.391612608404533e-08,Read et al. (2009) Phys. Rev. D 79 124032
+log10_p_1,Base-10 logarithm of unsmoothed pressure parameter p_1 at first core dividing density rho_1 = 10^14.7 g cm^-3 before smoothing (extending segment 3),log10(dyn cm^-2),34.269,34.211827151188,Read et al. (2009) Phys. Rev. D 79 124032
+Gamma_2,Adiabatic exponent of second core polytropic piece between rho_1 and rho_2 (surviving unsmoothed part is segment 5),dimensionless,3.445,3.6225756526471704,Read et al. (2009) Phys. Rev. D 79 124032

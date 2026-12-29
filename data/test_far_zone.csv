@@ -1,0 +1,4 @@
+eos,M_nonrot_label_Msun,Omega_over_Omega_p,r_min_R_e,r_max_R_e,P_far_over_P_near,rel_diff_pct
+SLy4,1.4,0.9027792910963783,130,200,1.0023,0.23
+SLy4,1.4,0.9027792910963783,200,300,0.9947,-0.53
+SLy4,1.4,0.9027792910963783,300,390,0.9887,-1.13

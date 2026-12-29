@@ -27,8 +27,9 @@ SOFTWARE.
 
 # Data License (CC BY 4.0)
 
-The numerical datasets in `data/` and documentation in `docs/` are licensed
-under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+The numerical datasets in `data/`, reference verification files in `reference/`,
+and documentation in `docs/` and `README.md` are licensed under the Creative
+Commons Attribution 4.0 International License (CC BY 4.0).
 Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
 
 You are free to share and adapt the data for any purpose, provided you give
@@ -36,5 +37,5 @@ appropriate attribution by citing the accompanying paper and dataset
 (see `CITATION.cff` and `CITATION.bib`).
 
 The two files in `data/simulations_3d/` (`FREQUENCY_TABLE.csv` and
-`m2_signals_dx0.100.csv`) originate from the open 3D simulation record
-https://doi.org/10.5281/zenodo.24768688 (Prashant Thakur, 2026).
+`m2_signals_dx0.100.csv`) originate from the first version of the same Zenodo record
+(3 December 2026), https://doi.org/10.5281/zenodo.24768688 (Prashant Thakur).

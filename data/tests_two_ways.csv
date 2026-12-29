@@ -1,0 +1,8 @@
+eos,M_nonrot_label_Msun,Omega_over_Omega_p,ell,branch,regime,gamma_energy_balance_over_pair_of_solutions,rel_diff_pct
+SLy4,1.8,0.3524885982202502,2,counter,damped,1.0022,0.22
+SLy4,1.8,0.3524885982202502,2,co,damped,1.0036,0.36
+SLy4,1.8,0.6095874000538618,2,counter,damped,0.9885,-1.15
+SLy4,1.8,0.7997914148845569,2,counter,growing,0.9867,-1.33
+SLy4,1.8,0.8948985748998797,2,counter,growing,0.9968,-0.32
+SLy4,1.4,0.42956508716773906,2,counter,damped,1.0018,0.18
+SLy4,1.4,0.42956508716773906,2,co,damped,1.0042,0.42
