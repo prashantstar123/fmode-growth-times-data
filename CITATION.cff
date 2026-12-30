@@ -20,3 +20,8 @@ preferred-citation:
     - family-names: Thakur
       given-names: Prashant
       affiliation: "Department of Physics, Yonsei University, Seoul 03722, South Korea"
+  url: "https://arxiv.org/abs/2612.45933"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.45933"
+      description: "The paper on arXiv"
