@@ -123,3 +123,7 @@ def load_fixed_spacetime_second_modes() -> list[dict[str, str]]:
 
 def load_table_comparison_chi0p57() -> list[dict[str, str]]:
     return read_csv_rows(DATA / "table_comparison_chi0p57.csv")
+
+
+def load_test_fixed_spacetime_grids() -> list[dict[str, str]]:
+    return read_csv_rows(DATA / "test_fixed_spacetime_grids.csv")

@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use these data or reproduction scripts, please cite the accompanying paper and dataset."
 title: "Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity: Paper, data and three-dimensional simulations"
 type: dataset
-version: "1.1.0"
+version: "1.2.0"
+date-released: 2027-01-01
 license:
   - MIT
   - CC-BY-4.0

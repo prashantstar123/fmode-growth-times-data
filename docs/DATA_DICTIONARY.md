@@ -1,9 +1,18 @@
-# Data dictionary (version 1.1.0)
+# Data dictionary (version 1.2.0)
 
 All data files in `data/` are UTF-8 comma-separated value (CSV) tables with Unix
 (`LF`) line endings. The equation-of-state files in `data/eos/` begin with `#`
 comment lines before the column header; all other CSV tables begin with the
 column header on line 1.
+
+Version 1.2.0 changes the uncertainties of eleven rates in `table_A1.csv` (the
+counter-rotating $\ell=m=2$ rates from the energy balance without footnote b) and of
+two comparison times in `table_comparison.csv` ($\chi=0.55$ and $0.58$), so that they
+contain the largest difference between our two ways to obtain the rates in all 13
+comparisons of Sec. II F. It adds six comparisons and the column `abs_f_Hz` to
+`tests_two_ways.csv` and the new file `test_fixed_spacetime_grids.csv` (Sec. IV B), giving 31
+CSV tables in `data/`. No rate, no frequency and no other value changed: a cell-by-cell comparison of
+every CSV table with version 1.1.0 shows exactly these changes and no others.
 
 Version 1.1.0 leaves every numerical value from version 1.0.0 unchanged (only
 one comment line in the headers of the three EOS segment files in `data/eos/`
@@ -91,6 +100,27 @@ Full-GR frequencies, gravitational-wave rates, and uncertainties for all 48
 models across the six sequences (Table A1; Figures 1, 2, 4, and 5; Table II
 values at $\Omega/\Omega_{\rm p} = 0.99$). Forty-eight rows.
 
+Uncertainty $\delta$ of a rate (Sec. II F): the errors from the radial grid, the
+angular grid, the artificial dissipation and the outer edge of the grid, added in
+quadrature, together with the largest difference from the independent calculation
+without rotation ($0.054\%$ for $\ell=2$ and $0.25\%$ for $\ell=3$, the largest
+rate differences in `data/tests_nonrotating_one_dimensional.csv`). For the 15
+counter-rotating $\ell=m=2$ rates from the energy balance (`method_l2_counter` is
+`energy_balance`) the sum also contains the choice of the spheres and, since version
+1.2.0, the largest of the 13 differences between the two ways, $2.0044\%$ (largest
+`rel_diff_pct` in `data/tests_two_ways.csv`). In version 1.1.0 the corresponding term
+was $1.327\%$, the largest of the seven SLy4 comparisons. This changes the eleven values
+with `dissipation_limit_l2_counter` equal to `extrapolated_to_zero`, which are printed
+in Table A1 as 2.0, 2.0, 2.1 (SLy4, $1.4\,M_\odot$), 2.1, 2.2 (nucleonic RMF,
+$1.4\,M_\odot$), 2.0, 2.0, 2.0 (hyperonic RMF, $1.8\,M_\odot$) and 2.1, 2.2, 2.3 (hyperonic RMF,
+$1.4\,M_\odot$) per cent. In version 1.1.0 they were 1.3774, 1.3791, 1.4052, 1.4749, 1.5688,
+1.3499, 1.3332, 1.3617, 1.4269, 1.5937 and 1.6765 per cent, printed as 1.4, 1.4, 1.4, 1.5,
+1.6, 1.3, 1.3, 1.4, 1.4, 1.6 and 1.7. The four values with footnote b
+(`larger_dissipation_subset`) and all other values are unchanged. With these values, 138 of the
+144 uncertainties in the three $\delta$ columns are $2.3\%$ or less (Sec. III and
+Conclusions); the others are $2.9\%$ and $3.4\%$ (two $\ell=m=3$ rates close to the onset) and
+$4.7$--$15\%$ (the four values with footnote b).
+
 | Column | Unit | Description |
 | --- | --- | --- |
 | `eos` | — | Equation of state (`SLy4`, `Nucleonic RMF`, or `Hyperonic RMF`) |
@@ -102,7 +132,7 @@ values at $\Omega/\Omega_{\rm p} = 0.99$). Forty-eight rows.
 | `I_1e45_g_cm2` | $10^{45}\,\mathrm{g\,cm^2}$ | Moment of inertia $I = J/\Omega$, used for the published-formula crosses in Figure 2 (Sec. III B); 31 populated models, including all 18 models with a growing $\ell=m=2$ mode (all models with $\Omega/\Omega_{\rm p} \ge 0.2778$, rounding to $\ge 0.278$; blank for the 17 slower models with $\Omega/\Omega_{\rm p} \le 0.2666$, including all 6 nonrotating models) |
 | `f_l2_counter_Hz` | Hz | Inertial-frame frequency $f$ of counter-rotating $\ell=m=2$ $f$-mode |
 | `gamma_l2_counter_per_s` | $\mathrm{s}^{-1}$ | Signed rate $\gamma$ of counter-rotating $\ell=m=2$ $f$-mode |
-| `rel_uncertainty_l2_counter_pct` | % | Relative rate uncertainty $\delta$ (includes nonrotating cross-code allowance in quadrature) |
+| `rel_uncertainty_l2_counter_pct` | % | Relative rate uncertainty $\delta$ (includes the nonrotating cross-code allowance in quadrature and, for the 15 energy-balance rates, the largest difference between the two ways; see above) |
 | `method_l2_counter` | — | Extraction method (`pair_of_solutions` or `energy_balance`) |
 | `dissipation_limit_l2_counter` | — | `extrapolated_to_zero` (44 models) or `larger_dissipation_subset` (4 models of $1.4\,M_\odot$ stars; footnote b of Table A1) |
 | `f_l2_co_Hz` | Hz | Inertial-frame frequency $f$ of co-rotating $\ell=m=2$ $f$-mode |
@@ -294,6 +324,15 @@ the reference and present spin frequencies; day-scale times are printed in
 Table III with the unit `d`). The parameters of the smoothed APR4 equation of
 state used for this comparison star are in `data/eos/apr4_comparison.csv`. Six
 rows.
+
+The two rows with `method_this_work` equal to `energy_balance` ($\chi=0.55$ and
+$0.58$, $|f|=53$ and $59\,\mathrm{Hz}$) have an uncertainty that contains, in
+quadrature, the largest difference between the two ways to obtain the rates,
+$2.0044\%$ (`data/tests_two_ways.csv`), in place of $1.327\%$ in version 1.1.0. Their relative
+uncertainties are now $2.0351\%$ and $2.0063\%$ (version 1.1.0: $1.3730\%$ and $1.3299\%$), and
+the uncertainties of the times $2.0351\%$ of $208.1\,\mathrm{d}$ and $2.0063\%$ of $118.4\,\mathrm{d}$
+are printed in Table III as 208(4) d and 118(2) d (version 1.1.0: 208(3) d and 118(2) d). The
+rates and times themselves and the four other rows are unchanged.
 
 | Column | Unit | Description |
 | --- | --- | --- |
@@ -631,24 +670,67 @@ as reported in Sec. IV B. Thirty-two rows.
 | `f_inertial_ours_Hz` | Hz | Our inertial-frame frequency $f$ in our sign convention |
 | `ref_uncertainty_Hz` | Hz | Quoted uncertainty of the published frequency in Zink *et al.* (2010) (blank on all 12 `nonrotating_1d_check` rows, where the reference is an exact 1D eigenvalue calculation with no published uncertainty bar) |
 
-## `data/tests_two_ways.csv` *(added in v1.1.0)*
+## `data/tests_two_ways.csv` *(added in v1.1.0; six rows and the column `abs_f_Hz` added in v1.2.0)*
 
 Ratios of the full-GR damping and growth rates obtained from our two ways
 (energy balance, Eq. (3), divided by the outgoing/incoming pair of solutions,
-Eq. (2)) for seven $\ell=m=2$ modes of rotating SLy4 stars at
-$\Omega/\Omega_{\rm p} = 0.352$–$0.895$ (five damped and two growing), as
-reported in Sec. II F. Seven rows.
+Eq. (2)) for the 13 $\ell=m=2$ rates of rotating stars for which both ways are reliable
+(Sec. II F): seven of the SLy4 stars of version 1.1.0 at
+$\Omega/\Omega_{\rm p} = 0.352$–$0.895$ (five damped and two growing; the first seven rows, unchanged), three of the
+nucleonic and one of the hyperonic star of $1.8\,M_\odot$ (rows 8 to 11) and two of the APR4 star of Sec. IV A
+at $\chi=0.60$ and $0.65$ (rows 12 and 13). Six rates with $|f|=308$–$2959\,\mathrm{Hz}$ differ by
+$0.2$–$0.4\%$ and seven with $|f|=131$–$249\,\mathrm{Hz}$ by $1.0$–$2.0\%$, without a further
+increase towards lower $|f|$. The largest difference is $2.0044\%$ (nucleonic RMF, $1.8\,M_\odot$,
+$\Omega/\Omega_{\rm p} = 0.8187$); it is contained in the uncertainties of the energy-balance rates
+(`data/table_A1.csv`, `data/table_comparison.csv`). The ratios of the first seven rows are given to four
+decimals as in version 1.1.0; the six new rows are not rounded. In rows 8 to 10 (nucleonic RMF) the rate of the
+pair of solutions is the rate of `data/table_A1.csv`; in row 11 (hyperonic RMF at $0.8208$) the energy-balance rate is
+the rate of `data/table_A1.csv` (footnote c); in rows 12 and 13 (APR4, $\chi=0.60$ and $0.65$) the rate of the pair of
+solutions is the rate of `data/table_comparison.csv`. The other rate of each of these six ratios is not listed
+separately in this record. Thirteen rows.
 
 | Column | Unit | Description |
 | --- | --- | --- |
-| `eos` | — | Equation of state (`SLy4`) |
-| `M_nonrot_label_Msun` | $M_\odot$ | Nominal nonrotating mass label (`1.8` or `1.4`) |
-| `Omega_over_Omega_p` | — | Dimensionless spin ratio $\Omega/\Omega_{\rm p}$ (matching `table_A1.csv`) |
+| `eos` | — | Equation of state (`SLy4`, `Nucleonic RMF`, `Hyperonic RMF`, or `APR4`, the smoothed APR4 star of Sec. IV A with baryon mass $2\,M_\odot$) |
+| `M_nonrot_label_Msun` | $M_\odot$ | Nominal nonrotating mass label (`1.8` or `1.4`); `1.743` for the APR4 star (gravitational mass of the nonrotating star) |
+| `Omega_over_Omega_p` | — | Dimensionless spin ratio $\Omega/\Omega_{\rm p}$ (matching `table_A1.csv`, or `table_comparison.csv` for the APR4 star) |
 | `ell` | — | Angular index $\ell=m$ (`2`) |
 | `branch` | — | Mode branch (`counter` or `co`) |
 | `regime` | — | Stability regime (`damped` or `growing`) |
 | `gamma_energy_balance_over_pair_of_solutions` | — | Ratio $\gamma_{\rm energy\,balance} / \gamma_{\rm pair}$ |
 | `rel_diff_pct` | % | Relative difference $100\,(\gamma_{\rm energy\,balance}/\gamma_{\rm pair} - 1)$ |
+| `abs_f_Hz` | Hz | Absolute value of the inertial-frame frequency $f$ of the mode (added in v1.2.0; equal to $\lvert f\rvert$ in `table_A1.csv` or `table_comparison.csv`) |
+
+## `data/test_fixed_spacetime_grids.csv` *(added in v1.2.0)*
+
+Frequencies of the counter-rotating $\ell=m=2$ and $\ell=m=3$ modes with a fixed spacetime
+(Cowling approximation, Sec. IV B) at $\Omega/\Omega_{\rm p}=0.99$ on two grids and with three values of
+the artificial dissipation, for four of the six sequences (SLy4 $1.8\,M_\odot$, SLy4 $1.4\,M_\odot$, nucleonic RMF
+$1.4\,M_\odot$ and hyperonic RMF $1.4\,M_\odot$). It documents the sentence of Sec. IV B that the smallest
+$\ell=m=2$ frequency with a fixed spacetime, $27.9\,\mathrm{Hz}$ (SLy4, $1.8\,M_\odot$), changes by
+less than $0.1\,\mathrm{Hz}$ with the grid and with the artificial dissipation: on the grid $3120\times24$ it
+is $27.9108\,\mathrm{Hz}$, on $3999\times32$ $27.9225\,\mathrm{Hz}$, and for the dissipation $0.5$, $1$ and $2$ times
+the usual value $27.8934$, $27.9108$ and $27.9801\,\mathrm{Hz}$ (largest change $0.0693\,\mathrm{Hz}$). Eight rows. The two
+other sequences of $1.8\,M_\odot$ (nucleonic and hyperonic RMF) are not part of this test. For the
+$\ell=m=3$ modes of the two $1.4\,M_\odot$ RMF stars the test followed the neighboring (second) mode of
+`data/fixed_spacetime_second_modes.csv`, $|f|=234.0$ and $216.9\,\mathrm{Hz}$ (in parentheses in Table IV), and not the
+mode of Fig. 5 (`data/fixed_spacetime.csv`), which is marked in the column `fixed_spacetime_mode`. The frequencies on
+the grid $3120\times24$ equal those of `data/fixed_spacetime.csv` and `data/fixed_spacetime_second_modes.csv` to
+$2\times10^{-8}$ (relative) in seven rows; the $\ell=2$ frequency of the hyperonic RMF star of $1.4\,M_\odot$ is
+$0.53\,\mathrm{Hz}$ ($0.12\%$) higher in this test than in `data/fixed_spacetime.csv`.
+
+| Column | Unit | Description |
+| --- | --- | --- |
+| `eos` | — | Equation of state (`SLy4`, `Nucleonic RMF`, or `Hyperonic RMF`) |
+| `M_nonrot_Msun` | $M_\odot$ | Nominal nonrotating mass label (`1.8` or `1.4`) |
+| `Omega_over_Omega_p` | — | Dimensionless spin ratio $\Omega/\Omega_{\rm p}$ of the model at $0.99$ (matching `table_A1.csv`) |
+| `ell` | — | Angular index $\ell=m$ (`2` or `3`) |
+| `fixed_spacetime_mode` | — | `primary` (the mode of `data/fixed_spacetime.csv`) or `second` (the neighboring mode of `data/fixed_spacetime_second_modes.csv`) |
+| `f_grid_3120x24_Hz` | Hz | Inertial-frame frequency on the grid of $3120$ radial and $24$ angular points (the grid of `data/fixed_spacetime.csv`), usual dissipation |
+| `f_grid_3999x32_Hz` | Hz | Frequency on the grid of $3999\times32$ points, usual dissipation |
+| `f_dissipation_0p5_Hz` | Hz | Frequency on the grid $3120\times24$ with $0.5$ times the usual artificial dissipation |
+| `f_dissipation_1p0_Hz` | Hz | Frequency on the grid $3120\times24$ with the usual dissipation (equal to `f_grid_3120x24_Hz`) |
+| `f_dissipation_2p0_Hz` | Hz | Frequency on the grid $3120\times24$ with $2$ times the usual dissipation |
 
 ## `data/test_far_zone.csv` *(added in v1.1.0)*
 

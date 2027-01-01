@@ -17,6 +17,7 @@ from .data import (
     ROOT,
     SEQUENCE_ORDER,
     load_apr4_adjusted_parameters,
+    load_comparison,
     load_fixed_spacetime,
     load_fixed_spacetime_l3,
     load_fixed_spacetime_published_formulas,
@@ -34,6 +35,7 @@ from .data import (
     load_table_a1,
     load_table_comparison_chi0p57,
     load_test_far_zone,
+    load_test_fixed_spacetime_grids,
     load_tests_nonrotating_one_dimensional,
     load_tests_polytropes_fixed_spacetime,
     load_tests_polytropes_full_gr,
@@ -248,7 +250,7 @@ def _spline_zero_crossing(x: np.ndarray, f: np.ndarray) -> float:
 
 
 def verify_supplementary_datasets() -> dict[str, int]:
-    """Verify internal consistency of the v1.1.0 onset, fixed-spacetime l=3, and test datasets."""
+    """Verify internal consistency of the onset, fixed-spacetime l=3, and test datasets (v1.1.0 and v1.2.0)."""
     seqs = load_sequences()
     a1_099 = {
         (r["eos"], float(r["M_nonrot_Msun"])): r
@@ -346,8 +348,8 @@ def verify_supplementary_datasets() -> dict[str, int]:
             raise ValueError(f"Relative difference mismatch in tests_polytropes_fixed_spacetime.csv: {r}")
 
     two_ways = load_tests_two_ways()
-    if len(two_ways) != 7:
-        raise ValueError(f"Expected 7 rows in tests_two_ways.csv, got {len(two_ways)}")
+    if len(two_ways) != 13:
+        raise ValueError(f"Expected 13 rows in tests_two_ways.csv, got {len(two_ways)}")
     for r in two_ways:
         rat = float(r["gamma_energy_balance_over_pair_of_solutions"])
         if not math.isclose(float(r["rel_diff_pct"]), 100.0 * (rat - 1.0), abs_tol=1e-6):
@@ -922,6 +924,113 @@ def verify_supplementary_datasets() -> dict[str, int]:
     ):
         raise ValueError(f"Spin frequency difference mismatch in table_comparison_chi0p57.csv: {c57}")
 
+    # ---- Version 1.2.0: the 13 comparisons of the two ways to obtain the rates (Sec. II F) and the uncertainties
+    # that contain their largest difference (Table A1 without note b, and Table III).
+    a1_rows = load_table_a1()
+    cmp_rows = load_comparison()
+    for r in two_ways:
+        if r["eos"] == "APR4":
+            src = [q for q in cmp_rows if math.isclose(float(q["Omega_over_Omega_p"]), float(r["Omega_over_Omega_p"]), abs_tol=1e-9)]
+            f_src = abs(float(src[0]["f_this_work_Hz"])) if len(src) == 1 else None
+        else:
+            src = [
+                q
+                for q in a1_rows
+                if q["eos"] == r["eos"]
+                and q["M_nonrot_Msun"] == r["M_nonrot_label_Msun"]
+                and math.isclose(float(q["Omega_over_Omega_p"]), float(r["Omega_over_Omega_p"]), abs_tol=1e-9)
+            ]
+            col = "f_l2_counter_Hz" if r["branch"] == "counter" else "f_l2_co_Hz"
+            f_src = abs(float(src[0][col])) if len(src) == 1 else None
+        if f_src is None or not math.isclose(float(r["abs_f_Hz"]), f_src, rel_tol=1e-12):
+            raise ValueError(f"abs_f_Hz of tests_two_ways.csv does not match Table A1 or Table III: {r}")
+    hi = [r for r in two_ways if float(r["abs_f_Hz"]) >= 300.0]
+    lo = [r for r in two_ways if float(r["abs_f_Hz"]) < 300.0]
+    if (len(hi), len(lo)) != (6, 7):
+        raise ValueError(f"Expected 6 rates with |f| >= 300 Hz and 7 with |f| < 300 Hz, got {len(hi)} and {len(lo)}")
+    d_hi = [abs(float(r["rel_diff_pct"])) for r in hi]
+    d_lo = [abs(float(r["rel_diff_pct"])) for r in lo]
+    f_hi = [float(r["abs_f_Hz"]) for r in hi]
+    f_lo = [float(r["abs_f_Hz"]) for r in lo]
+    if not (f"{min(d_hi):.1f}" == "0.2" and f"{max(d_hi):.1f}" == "0.4" and f"{min(f_hi):.0f}" == "308" and f"{max(f_hi):.0f}" == "2959"):
+        raise ValueError("Sec. II F: 0.2-0.4% for six rates with |f| = 308-2959 Hz is not reproduced")
+    if not (f"{min(d_lo):.1f}" == "1.0" and f"{max(d_lo):.1f}" == "2.0" and f"{min(f_lo):.0f}" == "131" and f"{max(f_lo):.0f}" == "249"):
+        raise ValueError("Sec. II F: 1.0-2.0% for seven rates with |f| = 131-249 Hz is not reproduced")
+    lowest_f = min(lo, key=lambda r: float(r["abs_f_Hz"]))
+    if abs(float(lowest_f["rel_diff_pct"])) >= max(d_lo):
+        raise ValueError("Sec. II F: the difference must not grow towards the lowest |f|")
+    counts = {e: sum(r["eos"] == e for r in two_ways) for e in ("SLy4", "Nucleonic RMF", "Hyperonic RMF", "APR4")}
+    if counts != {"SLy4": 7, "Nucleonic RMF": 3, "Hyperonic RMF": 1, "APR4": 2}:
+        raise ValueError(f"Unexpected composition of tests_two_ways.csv: {counts}")
+    largest_two_ways = max(abs(float(r["rel_diff_pct"])) for r in two_ways)
+    if f"{largest_two_ways:.1f}" != "2.0":
+        raise ValueError(f"Largest of the 13 differences is {largest_two_ways}, expected 2.0%")
+    indep_l2 = max(abs(float(r["gamma_rel_diff_pct"])) for r in nonrot_1d if r["ell"] == "2")
+    floor_a1 = math.hypot(largest_two_ways, indep_l2)
+    eleven = [
+        q
+        for q in a1_rows
+        if q["method_l2_counter"] == "energy_balance" and q["dissipation_limit_l2_counter"] == "extrapolated_to_zero"
+    ]
+    if len(eleven) != 11:
+        raise ValueError(f"Expected 11 energy-balance rates without note b, got {len(eleven)}")
+    for q in eleven:
+        if float(q["rel_uncertainty_l2_counter_pct"]) < floor_a1 - 1e-9:
+            raise ValueError(
+                "Uncertainty of an energy-balance rate in data/table_A1.csv is smaller than the largest difference of the "
+                f"two ways (with the independent-code difference): {q['eos']} {q['M_nonrot_Msun']} {q['Omega_over_Omega_p']}"
+            )
+    for q in cmp_rows:
+        if q["method_this_work"] == "energy_balance" and float(q["rel_uncertainty_this_work_pct"]) < largest_two_ways - 1e-9:
+            raise ValueError(f"Uncertainty in data/table_comparison.csv is smaller than the largest difference of the two ways: {q}")
+    all_unc = [
+        float(q[c])
+        for q in a1_rows
+        for c in ("rel_uncertainty_l2_counter_pct", "rel_uncertainty_l2_co_pct", "rel_uncertainty_l3_counter_pct")
+    ]
+    above = sorted(v for v in all_unc if v > 2.3)
+    if len(all_unc) != 144 or sum(v <= 2.3 for v in all_unc) != 138 or len(above) != 6:
+        raise ValueError("Sec. III / Conclusions: 2.3% or less for 138 of 144 rates is not reproduced")
+    if not (f"{above[0]:.1f}" == "2.9" and f"{above[1]:.1f}" == "3.4" and f"{above[2]:.1f}" == "4.7" and f"{above[-1]:.0f}" == "15"):
+        raise ValueError(f"Largest uncertainties of Table A1 differ from 2.9, 3.4 and 4.7-15%: {above}")
+
+    # ---- Version 1.2.0: smallest fixed-spacetime frequency on two grids and with three values of the dissipation (Sec. IV B)
+    grids = load_test_fixed_spacetime_grids()
+    if len(grids) != 8:
+        raise ValueError(f"Expected 8 rows in test_fixed_spacetime_grids.csv, got {len(grids)}")
+    fs_all = load_fixed_spacetime()
+    fs_second = load_fixed_spacetime_second_modes()
+    for r in grids:
+        f0 = float(r["f_grid_3120x24_Hz"])
+        if float(r["f_dissipation_1p0_Hz"]) != f0:
+            raise ValueError(f"f_dissipation_1p0_Hz must equal the frequency on the 3120x24 grid: {r}")
+        if r["fixed_spacetime_mode"] == "second":
+            ref = [q for q in fs_second if q["eos"] == r["eos"] and q["M_nonrot_Msun"] == r["M_nonrot_Msun"]]
+            f_ref = float(ref[0]["f_second_mode_Hz"]) if len(ref) == 1 else None
+        else:
+            ref = [q for q in fs_all if q["eos"] == r["eos"] and q["M_nonrot_Msun"] == r["M_nonrot_Msun"]
+                   and float(q["Omega_over_Omega_p"]) > 0.985]
+            f_ref = float(ref[0][f"f_l{r['ell']}_counter_Hz"]) if len(ref) == 1 else None
+        # The 3120x24 frequency of this test reproduces data/fixed_spacetime*.csv to 2e-8 in seven of the eight rows. The
+        # l=2 frequency of the hyperonic 1.4 Msun star is 0.12% higher here (see docs/DATA_DICTIONARY.md); the row of the
+        # paper's 27.9 Hz (SLy4, 1.8 Msun, l=2) must agree to 1e-9.
+        tol = 1e-9 if (r["eos"], r["M_nonrot_Msun"], r["ell"]) == ("SLy4", "1.8", "2") else 2e-3
+        if f_ref is None or not math.isclose(f0, f_ref, rel_tol=tol):
+            raise ValueError(f"Frequency on the 3120x24 grid does not match data/fixed_spacetime*.csv: {r}")
+    smallest_all = min(fs_all, key=lambda q: float(q["f_l2_counter_Hz"]))
+    l2 = [r for r in grids if r["ell"] == "2"]
+    l2_min = min(l2, key=lambda r: float(r["f_grid_3120x24_Hz"]))
+    if not (
+        (l2_min["eos"], l2_min["M_nonrot_Msun"]) == (smallest_all["eos"], smallest_all["M_nonrot_Msun"]) == ("SLy4", "1.8")
+        and f"{float(l2_min['f_grid_3120x24_Hz']):.1f}" == "27.9"
+    ):
+        raise ValueError("Sec. IV B: the smallest l=m=2 frequency with a fixed spacetime is not 27.9 Hz in the SLy4 star of 1.8 Msun")
+    cols = ("f_grid_3999x32_Hz", "f_dissipation_0p5_Hz", "f_dissipation_1p0_Hz", "f_dissipation_2p0_Hz")
+    f_small = float(l2_min["f_grid_3120x24_Hz"])
+    change = max(abs(float(l2_min[c]) - f_small) for c in cols)
+    if not change < 0.1:
+        raise ValueError(f"Sec. IV B: the smallest frequency changes by {change} Hz (more than 0.1 Hz)")
+
     return dict(
         onset_t_over_w_rows=len(tw),
         fixed_spacetime_l3_rows=len(fs_l3),
@@ -940,6 +1049,7 @@ def verify_supplementary_datasets() -> dict[str, int]:
         fixed_spacetime_published_formulas_rows=len(fs_pub),
         fixed_spacetime_second_modes_rows=len(fs_sec),
         table_comparison_chi0p57_rows=len(cmp57),
+        test_fixed_spacetime_grids_rows=len(grids),
         onset_t_over_w_published_formula_rows=len(tw_pub),
     )
 

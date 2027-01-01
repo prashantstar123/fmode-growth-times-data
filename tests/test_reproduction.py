@@ -13,6 +13,7 @@ from reproduction import figures, interp, tables, verify
 from reproduction.data import (
     REFERENCE,
     load_apr4_adjusted_parameters,
+    load_comparison,
     load_fixed_spacetime,
     load_fixed_spacetime_l3,
     load_fixed_spacetime_published_formulas,
@@ -31,6 +32,7 @@ from reproduction.data import (
     load_table_a1,
     load_table_comparison_chi0p57,
     load_test_far_zone,
+    load_test_fixed_spacetime_grids,
     load_tests_nonrotating_one_dimensional,
     load_tests_polytropes_fixed_spacetime,
     load_tests_polytropes_full_gr,
@@ -41,7 +43,7 @@ from reproduction.data import (
 class ReproductionTests(unittest.TestCase):
     def test_input_manifest(self):
         n = verify.verify_inputs()
-        self.assertEqual(n, 43)
+        self.assertEqual(n, 44)
 
     def test_eos_continuity_and_l4(self):
         res = verify.verify_eos_and_l4()
@@ -58,7 +60,7 @@ class ReproductionTests(unittest.TestCase):
                 "fixed_spacetime_l3_rows": 6,
                 "polytropes_full_gr_rows": 24,
                 "polytropes_fixed_spacetime_rows": 32,
-                "two_ways_rows": 7,
+                "two_ways_rows": 13,
                 "far_zone_rows": 3,
                 "formula_comparison_full_gr_rows": 126,
                 "onset_stars_l2_rows": 24,
@@ -71,6 +73,7 @@ class ReproductionTests(unittest.TestCase):
                 "fixed_spacetime_published_formulas_rows": 48,
                 "fixed_spacetime_second_modes_rows": 4,
                 "table_comparison_chi0p57_rows": 1,
+                "test_fixed_spacetime_grids_rows": 8,
                 "onset_t_over_w_published_formula_rows": 6,
             },
         )
@@ -94,7 +97,7 @@ class ReproductionTests(unittest.TestCase):
             self.assertEqual(sum(counts.values()), 918)
             t3_text = (out_tab / "table3.tex").read_text(encoding="utf-8")
             self.assertNotIn("~days", t3_text)
-            for token in ("239~d", "208(3)~d", "103~d", "118(2)~d"):
+            for token in ("239~d", "208(4)~d", "103~d", "118(2)~d"):
                 self.assertIn(token, t3_text)
 
     def test_verify_tables_fails_if_one_cell_differs(self):
@@ -209,7 +212,7 @@ class ReproductionTests(unittest.TestCase):
 
         two = [abs(float(r["rel_diff_pct"])) for r in load_tests_two_ways()]
         self.assertAlmostEqual(min(two), 0.18, places=2)
-        self.assertAlmostEqual(max(two), 1.33, places=2)
+        self.assertAlmostEqual(max(two), 2.00, places=2)
 
         far = [abs(float(r["rel_diff_pct"])) for r in load_test_far_zone()]
         self.assertAlmostEqual(max(far), 1.13, places=2)
@@ -474,6 +477,103 @@ class ReproductionTests(unittest.TestCase):
         self.assertEqual(f"{float(r['spin_frequency_ref_Hz']):.1f}", "1165.9")
         self.assertEqual(f"{float(r['spin_frequency_this_work_Hz']):.1f}", "1166.0")
         self.assertLess(abs(float(r["spin_rel_diff_pct"])), 0.05)
+
+    def test_two_ways_thirteen_comparisons_sec_2f(self):
+        """Sec. II F: 0.2-0.4% for six rates with |f| = 308-2959 Hz, 1.0-2.0% for seven with |f| = 131-249 Hz."""
+        rows = load_tests_two_ways()
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(list(rows[0].keys())[-1], "abs_f_Hz")
+        hi = [r for r in rows if float(r["abs_f_Hz"]) >= 300.0]
+        lo = [r for r in rows if float(r["abs_f_Hz"]) < 300.0]
+        self.assertEqual((len(hi), len(lo)), (6, 7))
+        self.assertEqual(
+            (f"{min(abs(float(r['rel_diff_pct'])) for r in hi):.1f}", f"{max(abs(float(r['rel_diff_pct'])) for r in hi):.1f}"),
+            ("0.2", "0.4"),
+        )
+        self.assertEqual(
+            (f"{min(abs(float(r['rel_diff_pct'])) for r in lo):.1f}", f"{max(abs(float(r['rel_diff_pct'])) for r in lo):.1f}"),
+            ("1.0", "2.0"),
+        )
+        self.assertEqual((f"{min(float(r['abs_f_Hz']) for r in hi):.0f}", f"{max(float(r['abs_f_Hz']) for r in hi):.0f}"), ("308", "2959"))
+        self.assertEqual((f"{min(float(r['abs_f_Hz']) for r in lo):.0f}", f"{max(float(r['abs_f_Hz']) for r in lo):.0f}"), ("131", "249"))
+        # the largest difference, unrounded: nucleonic RMF, 1.8 Msun, Omega/Omega_p = 0.81865
+        worst = max(rows, key=lambda r: abs(float(r["rel_diff_pct"])))
+        self.assertEqual((worst["eos"], worst["M_nonrot_label_Msun"]), ("Nucleonic RMF", "1.8"))
+        self.assertAlmostEqual(abs(float(worst["rel_diff_pct"])), 2.0044, places=4)
+
+    def test_energy_balance_uncertainties_contain_largest_difference(self):
+        """Table A1: the eleven energy-balance rates without note b are uncertain by 2.0-2.3%, Table III by 2.0%."""
+        a1 = load_table_a1()
+        eleven = [
+            r
+            for r in a1
+            if r["method_l2_counter"] == "energy_balance" and r["dissipation_limit_l2_counter"] == "extrapolated_to_zero"
+        ]
+        self.assertEqual(len(eleven), 11)
+        self.assertEqual(
+            [f"{float(r['rel_uncertainty_l2_counter_pct']):.1f}" for r in eleven],
+            ["2.0", "2.0", "2.1", "2.1", "2.2", "2.0", "2.0", "2.0", "2.1", "2.2", "2.3"],
+        )
+        two_max = max(abs(float(r["rel_diff_pct"])) for r in load_tests_two_ways())
+        for r in eleven:
+            self.assertGreaterEqual(float(r["rel_uncertainty_l2_counter_pct"]), two_max)
+        allv = [
+            float(r[c])
+            for r in a1
+            for c in ("rel_uncertainty_l2_counter_pct", "rel_uncertainty_l2_co_pct", "rel_uncertainty_l3_counter_pct")
+        ]
+        self.assertEqual(len(allv), 144)
+        self.assertEqual(sum(v <= 2.3 for v in allv), 138)
+        self.assertEqual([f"{v:.1f}" for v in sorted(v for v in allv if v > 2.3)][:3], ["2.9", "3.4", "4.7"])
+        cmp_rows = {r["chi"]: r for r in load_comparison()}
+        for chi in ("0.55", "0.58"):
+            self.assertEqual(cmp_rows[chi]["method_this_work"], "energy_balance")
+            self.assertGreaterEqual(float(cmp_rows[chi]["rel_uncertainty_this_work_pct"]), two_max)
+        # Table III prints 208(4) d and 118(2) d
+        self.assertEqual(round(float(cmp_rows["0.55"]["tau_this_work_uncertainty_s"]) / 86400.0), 4)
+        self.assertEqual(round(float(cmp_rows["0.58"]["tau_this_work_uncertainty_s"]) / 86400.0), 2)
+
+    def test_setting_one_uncertainty_back_is_detected(self):
+        """Setting one of the eleven uncertainties back to its value of version 1.1.0 must fail the tests and the tables."""
+        old_values = {0: "1.3773716874985382", 5: "1.3499058382058748", 10: "1.6765246888788738"}
+        rows = load_table_a1()
+        eleven_idx = [
+            i
+            for i, r in enumerate(rows)
+            if r["method_l2_counter"] == "energy_balance" and r["dissipation_limit_l2_counter"] == "extrapolated_to_zero"
+        ]
+        self.assertEqual(len(eleven_idx), 11)
+        for k, old in old_values.items():
+            mutated = [dict(r) for r in rows]
+            mutated[eleven_idx[k]]["rel_uncertainty_l2_counter_pct"] = old
+            with mock.patch.object(verify, "load_table_a1", return_value=mutated):
+                with self.assertRaises(ValueError) as ctx:
+                    verify.verify_supplementary_datasets()
+                self.assertIn("smaller than the largest difference", str(ctx.exception))
+            with tempfile.TemporaryDirectory() as tmp:
+                out_tab = Path(tmp) / "tables"
+                with mock.patch.object(tables, "load_table_a1", return_value=mutated):
+                    tables.generate_all(out_tab)
+                with self.assertRaises(ValueError) as ctx:
+                    verify.verify_tables(out_tab)
+                self.assertIn("Cell mismatch in tableA1", str(ctx.exception))
+
+    def test_fixed_spacetime_smallest_frequency_27p9_hz(self):
+        """Sec. IV B: the smallest l=m=2 frequency, 27.9 Hz (SLy4, 1.8 Msun, 0.99), changes by < 0.1 Hz with grid and dissipation."""
+        rows = load_test_fixed_spacetime_grids()
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(sorted({(r["eos"], r["M_nonrot_Msun"]) for r in rows}), [
+            ("Hyperonic RMF", "1.4"), ("Nucleonic RMF", "1.4"), ("SLy4", "1.4"), ("SLy4", "1.8")])
+        l2 = [r for r in rows if r["ell"] == "2"]
+        small = min(l2, key=lambda r: float(r["f_grid_3120x24_Hz"]))
+        self.assertEqual((small["eos"], small["M_nonrot_Msun"]), ("SLy4", "1.8"))
+        self.assertEqual(f"{float(small['f_grid_3120x24_Hz']):.1f}", "27.9")
+        f0 = float(small["f_grid_3120x24_Hz"])
+        cols = ("f_grid_3999x32_Hz", "f_dissipation_0p5_Hz", "f_dissipation_1p0_Hz", "f_dissipation_2p0_Hz")
+        self.assertLess(max(abs(float(small[c]) - f0) for c in cols), 0.1)
+        self.assertAlmostEqual(max(abs(float(small[c]) - f0) for c in cols), 0.0693, places=3)
+        second = [r for r in rows if r["fixed_spacetime_mode"] == "second"]
+        self.assertEqual({(r["eos"], r["M_nonrot_Msun"], r["ell"]) for r in second}, {("Nucleonic RMF", "1.4", "3"), ("Hyperonic RMF", "1.4", "3")})
 
     def test_interpolators_reproduce_polynomials(self):
         x = np.array([0.0, 0.2, 0.5, 0.8, 1.0])

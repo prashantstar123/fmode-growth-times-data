@@ -1,11 +1,30 @@
 # Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity
 
-**Version 1.1.0** — Data and reproduction scripts for P. Thakur, *Damping and growth
+[![Reproduce figures and tables](https://github.com/prashantstar123/fmode-growth-times-data/actions/workflows/reproduce.yml/badge.svg)](https://github.com/prashantstar123/fmode-growth-times-data/actions/workflows/reproduce.yml)
+
+**Version 1.2.0** — Data and reproduction scripts for P. Thakur, *Damping and growth
 times of the f-mode of rapidly rotating neutron stars in full general relativity* (2026),
 [arXiv:2612.45933](https://arxiv.org/abs/2612.45933), archived on Zenodo ([10.5281/zenodo.24768687](https://doi.org/10.5281/zenodo.24768687), one record with the paper, this package and the
 files of the three-dimensional simulations) and hosted at
 [https://github.com/prashantstar123/fmode-growth-times-data](https://github.com/prashantstar123/fmode-growth-times-data).
 The calculation code is not part of this repository.
+
+## Changes in version 1.2.0
+
+- The uncertainties of eleven rates in `data/table_A1.csv` (the counter-rotating $\ell=m=2$ rates from the energy
+  balance, without footnote b) and of two comparison times in `data/table_comparison.csv` ($\chi = 0.55$ and $0.58$) now
+  contain the largest difference between our two ways to obtain the rates in all 13 comparisons (2.0 %, before 1.3 %).
+  Tables A1 and III change accordingly (eleven cells of Table A1 and the value 208(4) d of Table III). No rate and no
+  frequency changed.
+- `data/tests_two_ways.csv` now holds all 13 comparisons (six more rows: three nucleonic and one hyperonic star of
+  $1.8\,M_\odot$ and two APR4 stars) and the new last column `abs_f_Hz`.
+- New file `data/test_fixed_spacetime_grids.csv`: the smallest fixed-spacetime frequency, 27.9 Hz, on two grids and with
+  three values of the artificial dissipation (Sec. IV B).
+- `reproduce.sh` now also works on Ubuntu without `python3-venv` and without administrator rights, reuses `.venv` when it
+  is run again, and gives one clear line for an unsuitable Python. The workflow in `.github/workflows/` runs it on
+  Ubuntu (Python 3.11 to 3.14) and macOS (Python 3.12) and keeps the folder `output/` as a download.
+- Reproduction, tests, reference tables, checksums and `docs/DATA_DICTIONARY.md` follow these changes. Every other
+  number of the 30 CSV tables of version 1.1.0 is unchanged (checked cell by cell).
 
 ## What is new in version 1.1.0
 
@@ -43,26 +62,34 @@ $\ell=m=2$ mode would remain stable in all models.
 
 ## One command
 
-On Linux or macOS with Python 3.11 to 3.14 (with `venv` and `pip`), run from the repository root:
+On Linux or macOS with Python 3.11 to 3.14 (nothing else is needed), run from the repository root:
 
 ```bash
 bash reproduce.sh
 ```
 
 This creates a local `.venv`, installs the 11 pinned binary wheels in `requirements.lock`
-(`numpy` and `matplotlib` only; no `scipy`, LaTeX, or GPU required), verifies all 43 SHA-256
+(`numpy` and `matplotlib` only; no `scipy`, LaTeX, or GPU required), verifies all 44 SHA-256
 checksums in `reference/input_manifest.json`, rebuilds all 6 figures and all 6 tables into
 `output/`, compares exported figure data with reference CSVs (and checks PDF headers and sizes),
 and verifies all 918 table cells against `reference/`.
-After installation, a full run takes a few seconds and ends with a line starting `PASS`.
+After installation, a full run takes a few seconds and ends with a line starting `PASS`. The first run needs an
+internet connection for `numpy` and `matplotlib` and no administrator rights. If the Python module `venv` is
+incomplete (Ubuntu without `python3-venv`), the script works without it. Running the command again, also after
+an interrupted first try, reuses `.venv`; it then works offline, too. With an unsuitable Python, the script says
+so in one line; choose another one with `PYTHON=python3.12 bash reproduce.sh`.
 
 If you already have Python ($\ge 3.10$) with `numpy` and `matplotlib` installed, skip `.venv` and
-run `python3 -m reproduction` (or `bash reproduce.sh --no-venv`).
+run `python3 -m reproduction` (or `bash reproduce.sh --no-venv`). The script does the same by itself, with a
+one-line message, if `numpy` and `matplotlib` cannot be downloaded but are installed.
+
+On Windows, run `python -m pip install numpy matplotlib` and then `python -m reproduction` (the scripts
+contain no parts that only work on Linux or macOS; not tested on Windows).
 
 ### Extra options and troubleshooting
 
 - **Offline / custom output:** run offline with `bash reproduce.sh --no-venv` or `python3 -m reproduction` (with existing `numpy` and `matplotlib`), or `.venv/bin/python -m reproduction` after initial `.venv` setup; pass `--output DIR` or `--verify-only`, or run `python3 -m unittest discover -s tests -v` (or `.venv/bin/python -m unittest discover -s tests -v`) for unit tests.
-- **Missing `venv`:** install `python3-venv`, or run `python3 -m reproduction` with existing `numpy` and `matplotlib`.
+- **Missing `venv`:** not a problem; `bash reproduce.sh` then builds `.venv` without it. To start again from nothing, delete the folders `.venv` and `.cache`.
 - **PDF bytes:** font or metadata versions can change PDF bytes across machines; numbers are checked via `output/figures/figure*_data.csv` and `output/tables/table*.tex`.
 - **Checksum mismatch:** check that no file in `data/` or `reference/` has been modified.
 
@@ -73,7 +100,7 @@ All generated files go into `output/`:
 - `output/figures/figure1.pdf` ... `figure5.pdf`, `figureA1.pdf`: all 6 vector PDF figures.
 - `output/figures/figure1_data.csv` ... `figure5_data.csv`, `figureA1_data.csv`: exported figure data points and reference/extrapolation series (excluding the interpolated guide curves of Figures 1, 4, and 5), compared against `reference/figure_data/`.
 - `output/tables/table1.tex`, `table2.tex`, `table3.tex`, `table4.tex`, `tableA1.tex`, `tableA2.tex`: LaTeX rows for Tables I, II, III, IV, A1, and A2, checked cell by cell (918 cells) against `reference/tables/` and `reference/table_cells.json`.
-- `output/verification.json`: checksum count (43), verified cell and row counts, dataset consistency checks, versions, PDF hashes, and runtime.
+- `output/verification.json`: checksum count (44), verified cell and row counts, dataset consistency checks, versions, PDF hashes, and runtime.
 
 ## Where to find what the paper mentions
 
@@ -84,7 +111,8 @@ Every item that the paper refers to in the public data record is listed here in 
 - **Results of the independent one-dimensional calculation without rotation** (Sec. II F; full-GR $\ell=2$ and $\ell=3$ nonrotating stars beside our two-dimensional results): `data/tests_nonrotating_one_dimensional.csv`.
 - **Published and our frequencies of the polytropic stars** (Secs. II F and IV B): `data/tests_polytropes_full_GR.csv` (12 polytropic stars `BU0`–`BUK` in full GR vs Krüger and Kokkotas, 2020) and `data/tests_polytropes_fixed_spacetime.csv` (5 polytropic stars `ZinkS0`–`ZinkS4` with a fixed spacetime vs Zink *et al.*, 2010, plus 12 nonrotating fixed-spacetime 1D checks).
 - **Uncertainties of all frequencies in Tables A1 and A2** (Sec. II F; all 144 frequencies of Table A1 and all 9 frequencies of Table A2): `data/frequency_uncertainties.csv`.
-- **Ratios of the rates from our two ways and far-zone power test** (Sec. II F; energy balance divided by outgoing/incoming pair of solutions for 7 rotating SLy4 $\ell=m=2$ modes at $\Omega/\Omega_{\rm p} = 0.352$–$0.895$, and far-zone wave power check): `data/tests_two_ways.csv` (with the corresponding pair-of-solutions rates in `data/table_A1.csv`) and `data/test_far_zone.csv`.
+- **Ratios of the rates from our two ways and far-zone power test** (Sec. II F; energy balance divided by outgoing/incoming pair of solutions for 13 rotating $\ell=m=2$ modes — seven SLy4, three nucleonic and one hyperonic star of $1.8\,M_\odot$, two APR4 stars — with $|f|=131$–$2959\,\mathrm{Hz}$ in the column `abs_f_Hz`, and far-zone wave power check): `data/tests_two_ways.csv` (with the corresponding pair-of-solutions rates in `data/table_A1.csv` and `data/table_comparison.csv`) and `data/test_far_zone.csv`. The largest of the 13 differences, 2.0 %, is part of the uncertainties of the energy-balance rates in Tables A1 and III.
+- **Smallest frequency with a fixed spacetime on two grids and with three values of the dissipation** (Sec. IV B; the $\ell=m=2$ frequency of 27.9 Hz of the SLy4 star of $1.8\,M_\odot$ at $\Omega/\Omega_{\rm p}=0.99$ changes by less than 0.1 Hz; four of the six sequences): `data/test_fixed_spacetime_grids.csv`.
 - **Moments of inertia of our models (used for the crosses of Fig. 2)** (Sec. III B): `data/table_A1.csv` (column `I_1e45_g_cm2`, 31 populated models, including all 18 growing $\ell=m=2$ models shown in Fig. 2; RNS moments of inertia for all 42 rotating models are also given in `data/formula_comparison_full_GR.csv`, column `I_formula_1e45_g_cm2`).
 - **Quadrupole estimate for all 48 models** (Sec. III C, Fig. 3; ratios of radiated power, mode energy, and damping/growth rate to full GR): `data/quadrupole_estimate.csv`.
 - **Comparison of all 42 rotating models with Krüger's (2026) universal frequency formula** (Sec. IV A): `data/formula_comparison_full_GR.csv`.
@@ -112,7 +140,7 @@ Every item that the paper refers to in the public data record is listed here in 
 | Table A2 ($\ell=m=4$ modes of $1.4\,M_\odot$ stars) | `reproduction/tables.py` | `data/table_l4.csv` (frequency uncertainties in `data/frequency_uncertainties.csv`) |
 | Onset stars and interpolation checks ($\ell=m=2, 3, 4$, Sec. II D) | `reproduction/verify.py` | `data/onset_stars_l2.csv`, `data/onset_scan_l3.csv`, `data/onset_scan_l4.csv` (`data/onset_scan_l2.csv` is used only for the curve of Figure 1) |
 | Frequency uncertainties for Tables A1 and A2 (Sec. II F) | `reproduction/verify.py` | `data/frequency_uncertainties.csv` |
-| Nonrotating 1D comparison, polytrope frequencies, two-way ratios, and far-zone test (Secs. II F, IV B) | `reproduction/verify.py` | `data/tests_nonrotating_one_dimensional.csv`, `data/tests_polytropes_full_GR.csv`, `data/tests_polytropes_fixed_spacetime.csv`, `data/tests_two_ways.csv`, `data/test_far_zone.csv` |
+| Nonrotating 1D comparison, polytrope frequencies, two-way ratios, and far-zone test (Secs. II F, IV B) | `reproduction/verify.py` | `data/tests_nonrotating_one_dimensional.csv`, `data/tests_polytropes_full_GR.csv`, `data/tests_polytropes_fixed_spacetime.csv`, `data/tests_two_ways.csv`, `data/test_far_zone.csv`, `data/test_fixed_spacetime_grids.csv` |
 | Published-formula comparisons (Krüger 2026; Doneva *et al.* 2013 & Doneva and Kokkotas 2015; Morsink, Stergioulas, and Blattnig 1999; Secs. IV A–C) | `reproduction/verify.py` | `data/formula_comparison_full_GR.csv`, `data/fixed_spacetime_published_formulas.csv`, `data/onset_T_over_W_published_formula.csv` |
 | Fixed-spacetime second RMF modes at $\Omega/\Omega_{\rm p} = 0.99$ (Sec. IV B) | `reproduction/verify.py` | `data/fixed_spacetime_second_modes.csv` |
 | Parameters of the two RMF EOSs and the smoothed APR4 EOS + $\chi=0.57$ calibration (Secs. II A, IV A) | `reproduction/verify.py` | `data/eos/{nucleonic_rmf,hyperonic_rmf,apr4_comparison,apr4_adjusted_parameters}.csv`, `data/table_comparison_chi0p57.csv` |
@@ -121,8 +149,8 @@ Every item that the paper refers to in the public data record is listed here in 
 reproduce.sh          one-command environment setup, generation, and verification
 requirements.lock     11 pinned numpy and matplotlib wheels
 reproduction/         pure-NumPy interpolation, figure/table scripts, verifier
-data/                 30 CSV datasets (full-GR modes, uncertainties, onset stars/scans, fixed-spacetime, formula checks, tests, EOS tables, 3D check)
-reference/            SHA-256 manifest (43 files), paper table cells (6 tables), reference figure data (6 figures)
+data/                 31 CSV datasets (full-GR modes, uncertainties, onset stars/scans, fixed-spacetime, formula checks, tests, EOS tables, 3D check)
+reference/            SHA-256 manifest (44 files), paper table cells (6 tables), reference figure data (6 figures)
 docs/                 data dictionary (DATA_DICTIONARY.md)
 tests/                automated regression tests
 ```
@@ -148,7 +176,7 @@ If you use these data or scripts, please cite the paper:
 
 > P. Thakur, *Damping and growth times of the f-mode of rapidly rotating neutron stars in full general relativity* (2026), [arXiv:2612.45933](https://arxiv.org/abs/2612.45933) [gr-qc].
 
-and the Zenodo record with this dataset (version 1.1.0): [10.5281/zenodo.24768687](https://doi.org/10.5281/zenodo.24768687) (repository: [https://github.com/prashantstar123/fmode-growth-times-data](https://github.com/prashantstar123/fmode-growth-times-data)).
+and the Zenodo record with this dataset (version 1.2.0): [10.5281/zenodo.24768687](https://doi.org/10.5281/zenodo.24768687) (repository: [https://github.com/prashantstar123/fmode-growth-times-data](https://github.com/prashantstar123/fmode-growth-times-data)).
 Machine-readable entries are in [CITATION.cff](CITATION.cff) and [CITATION.bib](CITATION.bib).
 
 ## License
